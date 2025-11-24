@@ -114,12 +114,57 @@ const ProjectsManager = () => {
     setShowForm(true);
   };
 
+  // 🌸 MODAL DE ELIMINACIÓN KITTY CODE
   const handleDelete = async (id) => {
-    if (!window.confirm("¿Deseas eliminar este proyecto?")) return;
+    const confirmed = await new Promise((resolve) => {
+      const modal = document.createElement("div");
+      modal.innerHTML = `
+        <div style="
+          position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+          background: rgba(0,0,0,0.45); display: flex; align-items: center; justify-content: center;
+          z-index: 9999;
+        ">
+          <div style="
+            background: white; padding: 2rem; border-radius: 15px; text-align: center;
+            max-width: 320px; width: 100%; box-shadow: 0 6px 20px rgba(0,0,0,0.2);
+          ">
+            <h2 style="color: #ec4899; font-weight: bold; margin-bottom: 1rem;">
+              🐾 Kitty Code
+            </h2>
 
-    const projectDoc = doc(db, "Proyectos", id);
-    await deleteDoc(projectDoc);
+            <p style="margin-bottom: 1.4rem; font-size: 14px; color: #444;">
+              ¿Deseas eliminar este proyecto?
+            </p>
 
+            <button id="yesDelete" style="
+              background: #ef4444; color: white; padding: 0.6rem 1rem;
+              margin-right: 0.6rem; border-radius: 8px; font-weight: bold;
+            ">Eliminar</button>
+
+            <button id="noDelete" style="
+              background: #d1d5db; color: #374151; padding: 0.6rem 1rem;
+              border-radius: 8px; font-weight: bold;
+            ">Cancelar</button>
+          </div>
+        </div>
+      `;
+
+      document.body.appendChild(modal);
+
+      modal.querySelector("#yesDelete").onclick = () => {
+        resolve(true);
+        document.body.removeChild(modal);
+      };
+
+      modal.querySelector("#noDelete").onclick = () => {
+        resolve(false);
+        document.body.removeChild(modal);
+      };
+    });
+
+    if (!confirmed) return;
+
+    await deleteDoc(doc(db, "Proyectos", id));
     fetchProjects();
   };
 
@@ -139,7 +184,9 @@ const ProjectsManager = () => {
   return (
     <div className="p-6 bg-pink-50 rounded-xl shadow-lg border border-pink-200">
       <div className="flex justify-between items-center mb-6">
-        <h2 className="text-2xl font-bold text-pink-600">📁 Gestión de Proyectos</h2>
+        <h2 className="text-2xl font-bold text-pink-600">
+          📁 Gestión de Proyectos
+        </h2>
 
         <motion.button
           whileHover={{ scale: 1.05 }}
@@ -156,7 +203,10 @@ const ProjectsManager = () => {
             {editingProject ? "Editar Proyecto" : "Nuevo Proyecto"}
           </h3>
 
-          <form onSubmit={handleSubmit} className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <form
+            onSubmit={handleSubmit}
+            className="grid grid-cols-1 md:grid-cols-2 gap-4"
+          >
             <input
               type="text"
               name="title"
@@ -241,7 +291,10 @@ const ProjectsManager = () => {
             className="bg-white p-4 border border-pink-200 rounded-xl shadow-sm flex flex-col md:flex-row justify-between cursor-grab"
             drag
             dragConstraints={{ top: 0, bottom: 0, left: 0, right: 0 }}
-            whileHover={{ scale: 1.03, boxShadow: "0 8px 20px rgba(0,0,0,0.15)" }}
+            whileHover={{
+              scale: 1.03,
+              boxShadow: "0 8px 20px rgba(0,0,0,0.15)",
+            }}
           >
             <div>
               <p className="font-bold text-pink-600 text-lg">{project.title}</p>

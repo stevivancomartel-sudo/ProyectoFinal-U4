@@ -30,7 +30,7 @@ const TeamMemberManager = () => {
 
   const collectionRef = collection(db, "teamMembers");
 
-  // ⭐ 1. Inserción automática de miembros SOLO SI LA COLECCIÓN ESTÁ VACÍA
+  // ⭐ 1. Inserción automática SOLO si la colección está vacía
   useEffect(() => {
     const initialTeam = [
       {
@@ -53,8 +53,7 @@ const TeamMemberManager = () => {
         skills: ["ProductStrategy", "Roadmapping", "UserResearch"],
         currentFocus:
           "Coordinando equipos multidisciplinarios para soluciones escalables.",
-        funFact:
-          "Organiza su vida con Notion y tiene dashboards para TODO 💗",
+        funFact: "Organiza su vida con Notion y tiene dashboards para TODO 💗",
         socialLinks: {
           linkedin: "https://www.linkedin.com/in/xiomara-diaz/",
           github: "https://github.com/ximara-dev",
@@ -83,7 +82,7 @@ const TeamMemberManager = () => {
         funFact: "Colecciona stickers de programación 🩷",
         socialLinks: {
           linkedin:
-            "https://www.linkedin.com/public-profile/settings?lipi=urn%3Ali%3Apage%3Ad_flagship3_profile_self_edit_contact-info%3B7qIowolFSgmIKJopB%2B%2B%2B9Q%3D%3D",
+            "https://www.linkedin.com/public-profile/settings",
           github: "https://github.com/sofía",
           email: "",
         },
@@ -94,38 +93,29 @@ const TeamMemberManager = () => {
       const snapshot = await getDocs(collectionRef);
 
       if (snapshot.empty) {
-        console.log("🌸 Insertando miembros iniciales...");
         for (const member of initialTeam) {
           await addDoc(collectionRef, member);
         }
-      } else {
-        console.log("🌸 Colección ya tiene datos, no se insertará nada.");
       }
     };
 
     seedDataIfEmpty();
   }, []);
 
-  // ⭐ 2. Listener en TIEMPO REAL (está perfecto)
+  // ⭐ 2. Listener en tiempo real
   useEffect(() => {
-    const unsubscribe = onSnapshot(
-      collectionRef,
-      (snapshot) => {
-        const data = snapshot.docs.map((d) => ({
-          id: d.id,
-          ...d.data(),
-        }));
-        setTeam(data);
-      },
-      (error) => {
-        console.error("Real-time error:", error);
-      }
-    );
+    const unsubscribe = onSnapshot(collectionRef, (snapshot) => {
+      const data = snapshot.docs.map((d) => ({
+        id: d.id,
+        ...d.data(),
+      }));
+      setTeam(data);
+    });
 
     return () => unsubscribe();
   }, []);
 
-  // ⭐ 3. Guardar (agregar o actualizar)
+  // ⭐ 3. Crear o actualizar
   const handleSubmit = async (e) => {
     e.preventDefault();
 
@@ -167,9 +157,56 @@ const TeamMemberManager = () => {
     }
   };
 
+  // ⭐ 4. MODAL Kitty Code — ELIMINAR
   const handleDelete = async (id) => {
-    if (!window.confirm("¿Eliminar este miembro?")) return;
-    await deleteDoc(doc(db, "teamMembers", id));
+    const confirmed = await new Promise((resolve) => {
+      const modal = document.createElement("div");
+      modal.innerHTML = `
+        <div style="
+          position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+          background: rgba(0,0,0,0.4); display: flex; align-items: center; justify-content: center;
+          z-index: 9999;
+        ">
+          <div style="
+            background: white; padding: 2rem; border-radius: 12px; text-align: center;
+            max-width: 300px; width: 100%;
+          ">
+            <h2 style="color: #ec4899; font-weight: bold; margin-bottom: 1rem;">Kitty Code 🐾</h2>
+            <p style="margin-bottom: 1.5rem;">¿Estás segura de eliminar este miembro del equipo?</p>
+
+            <button id="confirmYes" style="
+              background: #f87171; color: white; padding: 0.5rem 1rem;
+              margin-right: 0.5rem; border-radius: 8px;
+            ">Eliminar</button>
+
+            <button id="confirmNo" style="
+              background: #d1d5db; color: #374151; padding: 0.5rem 1rem;
+              border-radius: 8px;
+            ">Cancelar</button>
+          </div>
+        </div>
+      `;
+      document.body.appendChild(modal);
+
+      modal.querySelector("#confirmYes").onclick = () => {
+        resolve(true);
+        document.body.removeChild(modal);
+      };
+
+      modal.querySelector("#confirmNo").onclick = () => {
+        resolve(false);
+        document.body.removeChild(modal);
+      };
+    });
+
+    if (!confirmed) return;
+
+    try {
+      await deleteDoc(doc(db, "teamMembers", id));
+    } catch (error) {
+      console.error("Error eliminando miembro:", error);
+      alert("No se pudo eliminar el miembro.");
+    }
   };
 
   const handleEdit = (m) => {
@@ -311,7 +348,7 @@ const TeamMemberManager = () => {
         </div>
       </form>
 
-      {/* LIST */}
+      {/* LISTA */}
       <div className="space-y-4 mt-8">
         {team.map((m) => (
           <motion.div
@@ -355,5 +392,6 @@ const TeamMemberManager = () => {
 };
 
 export default TeamMemberManager;
+
 
 

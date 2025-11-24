@@ -1,140 +1,183 @@
-// src/components/MemberDashboard.jsx
+// src/components/Dashboard.jsx
 import React, { useState } from "react";
-import { useAuth } from "../contexts/AuthContext";
 import { logout } from "../services/auth";
-import ProjectsManager from "./ProjectsManager";
+import { useAuth } from "../contexts/AuthContext";
+
+
+
+
 import UserProfile from "./UserProfile";
+import TeamMemberManager from "./TeamMemberManager";
+import ProjectsManager from "./ProjectsManager";
+import SkillsManager from "./SkillsManager";
+
 
 const MemberDashboard = () => {
-  const { user, userRole, isTeam } = useAuth();
+  // eslint-disable-next-line no-unused-vars
+  const { user, userRole, isAdmin, isTeam } = useAuth();
   const [activeTab, setActiveTab] = useState("profile");
   const [loading, setLoading] = useState(false);
+
+
+  const tabs = [
+    { id: "profile", name: "Mi Perfil", icon: "🐱", access: "all" },
+    { id: "projects", name: "Proyectos", icon: "🗂️", access: "team" },
+    { id: "skills", name: "Habilidades", icon: "⭐", access: "team" },
+  ];
+
+
+  const hasAccess = (access) => {
+    if (access === "all") return true;
+    if (access === "team") return isTeam || isAdmin;
+    if (access === "admin") return isAdmin;
+    return false;
+  };
+
 
   const handleLogout = async () => {
     setLoading(true);
     try {
       await logout();
-    } catch (error) {
-      console.error("Error logging out:", error);
+      window.location.href = "/"; // redirección segura
+    } catch (e) {
+      console.error("Error al cerrar sesión:", e);
     }
     setLoading(false);
   };
 
-  const tabs = [
-    { id: "profile", name: "Mi Perfil", icon: "👤" },
-    { id: "projects", name: "Proyectos", icon: "📋" },
-  ];
+
+  const getRoleLabel = (role) => {
+    if (role === "admin") return "Administradora ✨";
+    if (role === "team") return "Miembro Kitty💖";
+    return "Usuario";
+  };
+
 
   const renderContent = () => {
     switch (activeTab) {
       case "profile":
-        return <UserProfile />;
+        return (
+          <div className="flex flex-col items-center justify-center h-full text-center bg-pink-50 rounded-2xl shadow-lg p-10 space-y-6 animate-fadeIn">
+    <div className="text-8xl">🐾</div>
+    <h1 className="text-4xl font-bold text-pink-700">
+      ¡Bienvenida a ser Miembro Kitty!
+    </h1>
+    <p className="text-pink-600 text-lg max-w-xl">
+      En esta página encontrarás <strong>habilidades y proyectos</strong> que te ayudarán a crecer y explorar tu creatividad.
+      Confiamos en ti y en tu capacidad de hacer cosas increíbles ✨.
+    </p>
+    <p className="text-pink-500 italic">¡Explora, aprende y diviértete!</p>
+   
+  </div>
+        )
+       
       case "projects":
-        return <ProjectsManager />;
-      default:
-        return <UserProfile />;
+              return <ProjectsManager />;
+     
+      case "skills":
+        return <SkillsManager />;
+       
+     
     }
   };
 
-  const getRoleLabel = (role) => {
-    switch (role) {
-      case "admin":
-        return "Administradora";
-      case "team":
-        return "Miembro del Equipo";
-      default:
-        return "Usuario";
-    }
-  };
 
   return (
-    <div className="min-h-screen bg-gray-50">
-      {/* Header */}
-      <div className="bg-white shadow-sm border-b border-gray-200">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex justify-between items-center py-4">
-            <div className="flex items-center">
-              <div className="w-10 h-10 bg-gradient-to-r from-pink-500 to-purple-500 rounded-full flex items-center justify-center mr-3">
-                <span className="text-white text-lg font-bold">CR</span>
-              </div>
-              <div>
-                <h1 className="text-xl font-bold text-gray-900">
-                  Dashboard Código Rosa
-                </h1>
-                <p className="text-sm text-gray-500">
-                  Gestión de Miembro del Equipo
-                </p>
-              </div>
+    <div className="min-h-screen bg-gradient-to-br from-pink-50 to-rose-100">
+
+
+      {/* HEADER */}
+      <header className="bg-gradient-to-r from-pink-300 to-pink-500 shadow-lg py-4">
+        <div className="max-w-7xl mx-auto px-6 flex justify-between items-center">
+
+
+          <div className="flex items-center gap-4">
+            <div className="w-12 h-12 rounded-full bg-white/30 flex items-center justify-center text-2xl shadow-inner">
+              🐾
             </div>
 
-            <div className="flex items-center space-x-4">
-              <div className="text-right">
-                <p className="text-sm font-medium text-gray-900">
-                  {user?.displayName || user?.email}
-                </p>
-                <p className="text-xs text-gray-500">{getRoleLabel(userRole)}</p>
-              </div>
 
-              <button
-                onClick={handleLogout}
-                disabled={loading}
-                className="bg-red-600 hover:bg-red-700 text-white px-4 py-2 rounded-md text-sm font-medium transition-colors disabled:opacity-50"
-              >
-                {loading ? "Saliendo..." : "Cerrar Sesión"}
-              </button>
+            <div>
+              <h1 className="text-xl font-bold text-white">Kitty Code Dashboard</h1>
+              <p className="text-pink-100 text-sm">Cambios mínimos, pero suficientes!</p>
             </div>
           </div>
-        </div>
-      </div>
 
-      {/* Main Content */}
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-        <div className="flex flex-col lg:flex-row gap-8">
-          {/* Sidebar Navigation */}
-          <div className="lg:w-64">
-            <nav className="bg-white rounded-lg shadow p-6">
-              <h2 className="text-lg font-semibold text-gray-900 mb-4">
-                Navegación
-              </h2>
-              <ul className="space-y-2">
-                {tabs.map((tab) => (
+
+          <button
+            onClick={handleLogout}
+            disabled={loading}
+            className="bg-white/90 text-pink-700 px-4 py-2 rounded-xl font-semibold border border-pink-200 hover:bg-white shadow transition disabled:opacity-50"
+          >
+            {loading ? "Cerrando..." : "Cerrar Sesión"}
+          </button>
+        </div>
+      </header>
+
+
+      {/* MAIN CONTENT */}
+      <div className="max-w-7xl mx-auto px-6 py-10 grid grid-cols-1 lg:grid-cols-4 gap-10">
+
+
+        {/* SIDEBAR */}
+        <aside className="bg-white/70 backdrop-blur-lg p-6 rounded-2xl shadow-lg border border-pink-200 h-fit">
+
+
+          <h2 className="text-lg font-semibold text-pink-700 mb-4">Navegación</h2>
+
+
+          <ul className="space-y-2">
+            {tabs.map(
+              (tab) =>
+                hasAccess(tab.access) && (
                   <li key={tab.id}>
                     <button
                       onClick={() => setActiveTab(tab.id)}
-                      className={`w-full text-left flex items-center px-3 py-2 rounded-md text-sm font-medium transition-colors ${
+                      className={`w-full flex items-center gap-3 px-4 py-2 rounded-xl text-sm font-medium transition ${
                         activeTab === tab.id
-                          ? "bg-pink-100 text-pink-700 border-r-4 border-pink-500"
-                          : "text-gray-600 hover:bg-gray-50 hover:text-gray-900"
+                          ? "bg-pink-200 text-pink-800 shadow-inner border-l-4 border-pink-500"
+                          : "text-pink-600 hover:bg-pink-100"
                       }`}
                     >
-                      <span className="mr-3 text-lg">{tab.icon}</span>
+                      <span className="text-lg">{tab.icon}</span>
                       {tab.name}
                     </button>
                   </li>
-                ))}
-              </ul>
+                )
+            )}
+          </ul>
 
-              {/* Role Info */}
-              <div className="mt-8 p-4 bg-gradient-to-r from-pink-50 to-purple-50 rounded-lg border">
-                <h3 className="text-sm font-semibold text-gray-900 mb-2">
-                  Tu Rol
-                </h3>
-                <p className="text-xs text-gray-600 mb-2">{getRoleLabel(userRole)}</p>
-                <div className="text-xs text-gray-500">
-                  {isTeam && <div>✅ Gestionar perfil personal y proyectos</div>}
-                </div>
-              </div>
-            </nav>
-          </div>
 
-          {/* Main Panel */}
-          <div className="flex-1">
-            <div className="bg-white rounded-lg shadow p-6">{renderContent()}</div>
+          {/* TARJETA DE ROL */}
+          <div className="mt-8 p-4 rounded-2xl bg-pink-100 border border-pink-200">
+            <h3 className="text-sm font-semibold text-pink-700 mb-1">Tu Rol</h3>
+            <p className="text-pink-600 text-sm mb-2">{getRoleLabel(userRole)}</p>
+
+
+            <ul className="text-xs text-pink-500 space-y-1">
+              <li>🐾 Gestionar perfil personal</li>
+               <li>🐾 Agregar o editar proyectos del equipo</li>
+              {isTeam && <li>🐾 Editar contenido de habilidades</li>}
+            </ul>
           </div>
-        </div>
+        </aside>
+
+
+        {/* PANEL PRINCIPAL */}
+        <main className="lg:col-span-3 bg-white rounded-2xl p-6 shadow-lg border border-pink-200 min-h-[500px]">
+          {renderContent()}
+        </main>
       </div>
     </div>
   );
 };
 
+
 export default MemberDashboard;
+
+
+
+
+
+
+

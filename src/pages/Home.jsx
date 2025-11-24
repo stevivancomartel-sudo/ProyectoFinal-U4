@@ -14,7 +14,7 @@ const Home = () => {
       }, 1000);
     };
     loadStats();
-  }, []);
+  }, []); 
 
       { /* Pantalla de carga */ }
       { /* Mientras isLoading está en true, se muestra una pequeña animación con un círculo que gira y un mensaje que dice “Cargando…”. */}
